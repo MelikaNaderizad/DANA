@@ -1,0 +1,6 @@
+{
+  "name": "دانا",
+  "description": "دستیار پرسش و پاسخ فارسی روی ویکی‌پدیای فارسی با ارجاع به منبع",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

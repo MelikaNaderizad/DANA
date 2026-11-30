@@ -18,7 +18,7 @@ def summarize(data):
             contexts.append(para["context"])
             for qa in para["qas"]:
                 n_questions += 1
-                if qa.get("is_impossible", False):
+                if qa.get("is_impossible", False): # سوالی ک جوابش در متن نیست
                     n_impossible += 1
 
     return {

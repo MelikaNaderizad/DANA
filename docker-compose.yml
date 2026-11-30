@@ -1,0 +1,16 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: dana-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dana
+      POSTGRES_PASSWORD: dana
+      POSTGRES_DB: dana
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
