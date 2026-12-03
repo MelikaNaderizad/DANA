@@ -36,6 +36,7 @@ def answer_question(question: str, search_fn, client, llm_model: str, k: int = 3
     search_fn(question, k) باید لیستی از (id, title, text, best, n_hits, best_sentence) بدهد.
     """
     results = search_fn(question, k)
+
     prompt_sources = [(title, text) for _pid, title, text, _best, _n, _sent in results]
     sources = [
         Source(number=i, parent_id=row[0], title=row[1])
@@ -53,9 +54,23 @@ class RagAgentAnswer:
     agent: AgentResult
 
 
-def answer_with_tools(question: str, search_fn, client, llm_model: str, k: int = 3) -> RagAgentAnswer:
+def answer_with_tools(question: str, search_fn, client, llm_model: str, k: int = 10) -> RagAgentAnswer:
     """اول همیشه جست‌وجو، بعد مدل با ابزارهای تاریخ و حساب جواب می‌دهد."""
     results = search_fn(question, k)
+
+    print("\n========== RAG SEARCH RESULTS ==========")
+    
+    for i, row in enumerate(results, start=1):
+        pid, title, text, best, n_hits, best_sentence = row
+    
+        print(f"\nSOURCE [{i}]")
+        print("PARENT ID:", pid)
+        print("TITLE:", title)
+        print("TEXT:", text)
+        print("BEST SENTENCE:", best_sentence)
+    
+    print("========================================\n")
+    
     prompt_sources = [(title, text) for _pid, title, text, _best, _n, _sent in results]
     sources = [
         Source(number=i, parent_id=row[0], title=row[1])

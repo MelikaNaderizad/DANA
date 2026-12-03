@@ -125,6 +125,9 @@ def ask_agent(req: AgentAskRequest):
                 state["client"],
                 state["config"].model
             )
+            print("ORIGINAL QUESTION:", question, flush=True)
+            print("HISTORY:", history, flush=True)
+            print("REWRITTEN QUESTION:", rewritten_question, flush=True)
 
             result = answer_with_tools(
                 rewritten_question,
@@ -133,6 +136,10 @@ def ask_agent(req: AgentAskRequest):
                 state["config"].model,
                 k=req.k
             )
+            print("AGENT RESULT:", result, flush=True)
+            print("AGENT RESULT TYPE:", type(result), flush=True)
+            print("AGENT ATTRIBUTES:", vars(result), flush=True)
+
     except psycopg.Error:
         log.exception("خطای دیتابیس")
         raise HTTPException(status_code=503, detail="اتصال به دیتابیس برقرار نشد.")
