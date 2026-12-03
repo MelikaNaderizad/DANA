@@ -19,6 +19,9 @@ from dana.llm import load_config, make_client
 from dana.rag import answer_question, answer_with_tools
 from dana.search_pg import DSN, search
 
+from typing import Literal
+from dana.rewrite import rewrite_question
+
 
 log = logging.getLogger("dana.api")
 
@@ -86,7 +89,7 @@ def ask(req: AskRequest):
     }
 
 @app.post("/api/agent")
-def ask_agent(req: AskRequest):
+def ask_agent(req: AgentAskRequest):
     question = req.question.strip()
     if not question:
         raise HTTPException(status_code=422, detail="سؤال خالی است.")
@@ -101,9 +104,24 @@ def ask_agent(req: AskRequest):
                 rows = search(state["model"], conn, q, k)
                 found.extend(rows)
                 return rows
+            history = [
+                message.model_dump()
+                for message in req.history
+            ]
 
+            rewritten_question = rewrite_question(
+                question,
+                history,
+                state["client"],
+                state["config"].model
+            )
+            
             result = answer_with_tools(
-                question, search_fn, state["client"], state["config"].model, k=req.k
+                rewritten_question,
+                search_fn,
+                state["client"],
+                state["config"].model,
+                k=req.k
             )
     except psycopg.Error:
         log.exception("خطای دیتابیس")
@@ -127,3 +145,12 @@ def ask_agent(req: AskRequest):
         "prompt_tokens": result.agent.prompt_tokens,
         "seconds": round(result.agent.seconds, 1),
     }
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str
+
+
+class AgentAskRequest(AskRequest):
+    history: list[ChatMessage] = Field(default_factory=list)
+

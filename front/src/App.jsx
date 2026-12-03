@@ -25,7 +25,24 @@ export default function App() {
     setLoading(true);
 
     try {
-      const data = await askQuestion(questionText);
+      const history = [];
+
+      for (let i = 0; i < messages.length - 1; i++) {
+        const user = messages[i];
+        const assistant = messages[i + 1];
+
+        if (
+          user.role === "user" &&
+          assistant.role === "assistant" &&
+          !assistant.error
+        ) {
+          history.push(
+            { role: "user", content: user.text },
+            { role: "assistant", content: assistant.text },
+          );
+        }
+      }
+      const data = await askQuestion(questionText, history.slice(-6));
       const assistantMsg = {
         id: `a-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         role: "assistant",

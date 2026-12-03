@@ -6,7 +6,7 @@ function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export async function askQuestion(question) {
+export async function askQuestion(question, history = []) {
   const trimmed = question.trim();
 
   if (USE_MOCK) {
@@ -48,7 +48,11 @@ export async function askQuestion(question) {
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ question: trimmed, k: 3 }),
+      body: JSON.stringify({
+        question: trimmed,
+        k: 3,
+        history: history,
+      }),
     });
   } catch {
     throw new Error(
