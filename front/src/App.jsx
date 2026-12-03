@@ -1,11 +1,11 @@
-import {useState} from 'react';
-import {askQuestion} from './api.js';
-import AskBox from './components/AskBox.jsx';
-import Background from './components/Background.jsx';
-import ChatList from './components/ChatList.jsx';
-import MetricsPanel from './components/MetricsPanel.jsx';
-import Robot from './components/Robot.jsx';
-import {USE_MOCK} from './config.js';
+import { useState } from "react";
+import { askQuestion } from "./api.js";
+import AskBox from "./components/AskBox.jsx";
+import Background from "./components/Background.jsx";
+import ChatList from "./components/ChatList.jsx";
+import MetricsPanel from "./components/MetricsPanel.jsx";
+import Robot from "./components/Robot.jsx";
+import { USE_MOCK } from "./config.js";
 
 export default function App() {
   const [messages, setMessages] = useState([]);
@@ -17,7 +17,7 @@ export default function App() {
   async function handleAsk(questionText) {
     const userMsg = {
       id: `u-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      role: 'user',
+      role: "user",
       text: questionText,
     };
 
@@ -28,9 +28,9 @@ export default function App() {
       const data = await askQuestion(questionText);
       const assistantMsg = {
         id: `a-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        role: 'assistant',
+        role: "assistant",
         text: data.answer,
-        sources: data.sources,
+        steps: data.steps,
         model: data.model,
         prompt_tokens: data.prompt_tokens,
         seconds: data.seconds,
@@ -39,11 +39,11 @@ export default function App() {
     } catch (err) {
       const errorMsg = {
         id: `e-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        role: 'assistant',
+        role: "assistant",
         text:
           err instanceof Error && err.message
             ? err.message
-            : 'خطایی در دریافت پاسخ رخ داد. سرور دانا را بررسی کن و دوباره بپرس.',
+            : "خطایی در دریافت پاسخ رخ داد. سرور دانا را بررسی کن و دوباره بپرس.",
         sources: [],
         error: true,
       };

@@ -8,6 +8,9 @@ from dataclasses import dataclass
 from dana.llm import LLMResult, generate
 from dana.prompt import build_prompt
 
+from dana.agent import AGENT_INSTRUCTION, AgentResult, run_agent
+from dana.tool_specs import PURE_HANDLERS, PURE_TOOL_SPECS
+
 
 @dataclass(frozen=True)
 class Source:
@@ -41,3 +44,26 @@ def answer_question(question: str, search_fn, client, llm_model: str, k: int = 3
     prompt = build_prompt(question, prompt_sources)
     llm_result = generate(prompt, client, llm_model)
     return RagAnswer(answer=llm_result.answer, sources=sources, llm=llm_result)
+@dataclass(frozen=True)
+class RagAgentAnswer:
+    """جواب RAG همراه با ابزارها: جواب، منبع‌ها و نتیجه‌ی کامل agent."""
+
+    answer: str
+    sources: list[Source]
+    agent: AgentResult
+
+
+def answer_with_tools(question: str, search_fn, client, llm_model: str, k: int = 3) -> RagAgentAnswer:
+    """اول همیشه جست‌وجو، بعد مدل با ابزارهای تاریخ و حساب جواب می‌دهد."""
+    results = search_fn(question, k)
+    prompt_sources = [(title, text) for _pid, title, text, _best, _n, _sent in results]
+    sources = [
+        Source(number=i, parent_id=row[0], title=row[1])
+        for i, row in enumerate(results, start=1)
+    ]
+    prompt = build_prompt(question, prompt_sources)
+    agent = run_agent(
+        prompt, client, llm_model, PURE_TOOL_SPECS, PURE_HANDLERS,
+        instruction=AGENT_INSTRUCTION,
+    )
+    return RagAgentAnswer(answer=agent.answer, sources=sources, agent=agent)

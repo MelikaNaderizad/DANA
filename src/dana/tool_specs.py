@@ -28,9 +28,7 @@ PURE_TOOL_SPECS = [
         "function": {
             "name": "date_convert",
             "description": (
-                "تاریخ را بین تقویم‌های persian (شمسی)، gregorian (میلادی) و "
-                "islamic (قمری/هجری) تبدیل می‌کند. اگر فقط سال معلوم است، month و day را "
-                "نده؛ آن‌وقت اول همان سال تبدیل می‌شود و approximate=true یعنی نتیجه تقریبی است."
+                "تقویمِ start و end؛ پیش‌فرض gregorian. قمری یا هجری قمری = islamic، شمسی = persian. اگر نوع تقویم را نمی‌دانی، حدس نزن."
             ),
             "parameters": {
                 "type": "object",
@@ -50,15 +48,17 @@ PURE_TOOL_SPECS = [
         "function": {
             "name": "years_between",
             "description": (
-                "فاصله‌ی دو تاریخ میلادی را به سال می‌دهد. start و end به شکل YYYY یا "
-                "YYYY-MM-DD (میلادی). اگر end را ندهی، امروز در نظر گرفته می‌شود. "
-                "تاریخ شمسی یا قمری را اول با date_convert به میلادی تبدیل کن."
+                "فاصله‌ی یک تاریخ (start) تا امروز را به سال می‌دهد. start به شکل YYYY یا "
+                "YYYY-MM-DD است و در تقویم calendar است. اگر تاریخ در متن شمسی یا قمری (هجری) "
+                "بود، همان را بده و calendar را persian یا islamic بگذار؛ سال را خودت به "
+                "میلادی تبدیل نکن. تاریخ امروز را نده، خود ابزار می‌داند."
             ),
             "parameters": {
                 "type": "object",
                 "properties": {
                     "start": {"type": "string", "description": "مثلاً 1320 یا 1320-02-20"},
-                    "end": {"type": "string", "description": "اختیاری؛ پیش‌فرض امروز"},
+                    "calendar": {"type": "string", "enum": ["persian", "gregorian", "islamic"],
+                    "description": "تقویمِ start و end؛ پیش‌فرض gregorian"},
                 },
                 "required": ["start"],
             },

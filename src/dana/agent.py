@@ -21,6 +21,11 @@ AGENT_KNOWLEDGE_INSTRUCTION = AGENT_INSTRUCTION + (
     "متن‌ها بنویس و کنار هر ادعا شماره‌ی منبع را به شکل [n] بگذار. اگر متن‌ها چیزی را "
     "که پرسیده شده نمی‌گویند، بگو «نمی‌دانم». اگر منبع درباره‌ی یک عدد یا تاریخ مطمئن "
     "نیست یا چند نظر می‌دهد، همان عدم قطعیت را در جواب نگه دار و عدد قطعی نساز."
+    " ترتیب کار برای سؤال‌های تاریخی همیشه این است: اول search؛ بعد از متن‌های "
+    "برگشتی، تاریخ را همراه نوع تقویمش بخوان (قمری یا هجری قمری ← islamic، "
+    "شمسی یا هجری شمسی ← persian، میلادی ← gregorian)؛ آخر با همان تاریخ و "
+    "calendar ابزار years_between را صدا بزن. قبل از search هیچ ابزار تاریخی را "
+    "صدا نزن. اگر متن‌ها نوع تقویم را نگفتند، حدس نزن و بگو «نمی‌دانم»."
 )
 
 @dataclass(frozen=True)
@@ -67,7 +72,7 @@ def run_agent(
 ) -> AgentResult:
     """سؤال را می‌دهد به مدل و تا وقتی ابزار می‌خواهد اجرا می‌کند؛ حداکثر max_steps تماس."""
     messages = [
-        {"role": "system", "content": AGENT_INSTRUCTION},
+        {"role": "system", "content": instruction},
         {"role": "user", "content": question},
     ]
     steps: list[ToolStep] = []
@@ -77,7 +82,7 @@ def run_agent(
 
     for _ in range(max_steps):
         response = client.chat.completions.create(
-            model=model, messages=messages, tools=tools
+            model=model, messages=messages, tools=tools, temperature=0
         )
         calls += 1
         model_name = response.model

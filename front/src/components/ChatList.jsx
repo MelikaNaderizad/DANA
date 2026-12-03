@@ -1,17 +1,27 @@
-import {Fragment, useEffect, useRef, useState} from 'react';
+import { Fragment, useEffect, useRef, useState } from "react";
 
 function renderAnswerWithCitations(text) {
-  const parts = String(text).split(/(\[\d+\])/g);
-  return parts.map((part, index) => {
-    if (/^\[\d+\]$/.test(part)) {
-      return (
-        <span key={index} className="cite-badge">
-          {part}
-        </span>
-      );
-    }
-    return <Fragment key={index}>{part}</Fragment>;
-  });
+  return String(text)
+    .replace(/\s*\[\d+\]/g, "")
+    .trim();
+}
+
+const TOOL_LABELS = {
+  search: "جست‌وجو",
+  article_get: "مقاله‌ی کامل",
+  date_convert: "تبدیل تاریخ",
+  years_between: "فاصله‌ی سال",
+  calculator: "ماشین‌حساب",
+};
+
+function citedTitles(text, sources) {
+  const numbers = [...String(text).matchAll(/\[(\d+)\]/g)].map((m) =>
+    Number(m[1]),
+  );
+  const titles = sources
+    .filter((s) => numbers.includes(s.n))
+    .map((s) => s.title);
+  return [...new Set(titles)];
 }
 
 function buildMetaLine(msg) {
@@ -25,15 +35,15 @@ function buildMetaLine(msg) {
   if (msg.seconds !== undefined && msg.seconds !== null) {
     items.push(`${msg.seconds} ثانیه`);
   }
-  return items.join(' — ');
+  return items.join(" — ");
 }
 
-export default function ChatList({messages, loading}) {
+export default function ChatList({ messages, loading }) {
   const endRef = useRef(null);
   const [openSources, setOpenSources] = useState({});
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({behavior: 'smooth', block: 'end'});
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, loading]);
 
   function toggleSource(msgId, sourceN) {
@@ -47,7 +57,7 @@ export default function ChatList({messages, loading}) {
     <div className="chat-scroll" aria-live="polite">
       <div className="chat-list">
         {messages.map((msg) => {
-          if (msg.role === 'user') {
+          if (msg.role === "user") {
             return (
               <div key={msg.id} className="bubble bubble--user">
                 {msg.text}
@@ -57,21 +67,28 @@ export default function ChatList({messages, loading}) {
 
           const sources = Array.isArray(msg.sources) ? msg.sources : [];
           const activeSourceN = openSources[msg.id] ?? null;
-          const activeSource = sources.find((s) => s.n === activeSourceN) || null;
+          const activeSource =
+            sources.find((s) => s.n === activeSourceN) || null;
           const metaLine = buildMetaLine(msg);
+          const steps = Array.isArray(msg.steps) ? msg.steps : [];
+          const cited = citedTitles(msg.text, sources);
 
           return (
             <div
               key={msg.id}
               className={
                 msg.error
-                  ? 'bubble bubble--assistant bubble--error'
-                  : 'bubble bubble--assistant'
+                  ? "bubble bubble--assistant bubble--error"
+                  : "bubble bubble--assistant"
               }
             >
               <div className="answer-text">
                 {renderAnswerWithCitations(msg.text)}
               </div>
+
+              {cited.length > 0 && (
+                <div className="cited-from">از مقاله‌ی: {cited.join("، ")}</div>
+              )}
 
               {sources.length > 0 && (
                 <div className="sources-wrap">
@@ -83,7 +100,9 @@ export default function ChatList({messages, loading}) {
                           key={src.n}
                           type="button"
                           className={
-                            isOpen ? 'source-chip source-chip--active' : 'source-chip'
+                            isOpen
+                              ? "source-chip source-chip--active"
+                              : "source-chip"
                           }
                           aria-expanded={isOpen}
                           onClick={() => toggleSource(msg.id, src.n)}
@@ -95,11 +114,24 @@ export default function ChatList({messages, loading}) {
                   </div>
 
                   {activeSource && (
-                    <div className="source-excerpt">
-                      {activeSource.text}
-                    </div>
+                    <div className="source-excerpt">{activeSource.text}</div>
                   )}
                 </div>
+              )}
+
+              {steps.length > 0 && (
+                <details className="steps-wrap">
+                  <summary>ابزارهای استفاده‌شده ({steps.length})</summary>
+                  <ol className="steps-list">
+                    {steps.map((step, i) => (
+                      <li key={i}>
+                        <strong>{TOOL_LABELS[step.name] || step.name}</strong>
+                        <code className="step-args">{step.arguments}</code>
+                        <div className="step-result">{step.result}</div>
+                      </li>
+                    ))}
+                  </ol>
+                </details>
               )}
 
               {metaLine && <div className="answer-meta">{metaLine}</div>}

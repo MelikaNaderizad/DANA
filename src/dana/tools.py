@@ -130,19 +130,29 @@ def _parse_date(text: str) -> tuple:
         return int(parts[0]), int(parts[1]), int(parts[2])
     raise ValueError("تاریخ باید به شکل YYYY یا YYYY-MM-DD (میلادی) باشد")
 
+def _to_gregorian_parts(parts: tuple, calendar: str) -> tuple:
+    """(سال, ماه, روز) در تقویم داده‌شده ← همان سه‌تایی در میلادی."""
+    y, m, d = parts
+    if calendar == "gregorian":
+        return y, m, d
+    result = date_convert(y, calendar, "gregorian", m, d)
+    if m is None or d is None:
+        return result["year"], None, None
+    return result["year"], result["month"], result["day"]
 
-def years_between(start: str, end: str | None = None) -> int:
+def years_between(start: str, end: str | None = None, calendar: str = "gregorian") -> int:
     """فاصله‌ی دو تاریخ میلادی به سال. اگر end نباشد، امروز.
 
     اگر هر دو تاریخ کامل باشند، سال‌های کامل‌شده شمرده می‌شود (مثل سن)؛
     وگرنه فقط تفاضل سال‌ها.
     """
-    y1, m1, d1 = _parse_date(start)
+    end = end or None
+    y1, m1, d1 = _to_gregorian_parts(_parse_date(start), calendar)  
     if end is None:
         today = _today()
         y2, m2, d2 = today.year, today.month, today.day
     else:
-        y2, m2, d2 = _parse_date(end)
+        y2, m2, d2 = _to_gregorian_parts(_parse_date(end), calendar)
     if (y2, m2 or 1, d2 or 1) < (y1, m1 or 1, d1 or 1):
         raise ValueError("تاریخ پایان قبل از تاریخ شروع است")
     years = y2 - y1

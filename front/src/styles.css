@@ -29,7 +29,7 @@
   body {
     background-color: var(--bg);
     color: var(--text);
-    font-family: 'Vazirmatn', Tahoma, sans-serif;
+    font-family: "Vazirmatn", Tahoma, sans-serif;
     line-height: 1.7;
     -webkit-font-smoothing: antialiased;
     overflow: hidden;
@@ -171,7 +171,9 @@
   padding: 7px 14px;
   border-radius: 9999px;
   cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
   white-space: nowrap;
 }
 
@@ -420,7 +422,9 @@
   border: 1px solid var(--border);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .ask-box--start {
@@ -434,7 +438,8 @@
 
 .ask-box:focus-within {
   border-color: var(--orchid);
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.25),
+  box-shadow:
+    0 0 0 3px rgba(124, 58, 237, 0.25),
     0 0 22px rgba(192, 132, 252, 0.2);
 }
 
@@ -468,7 +473,9 @@
   font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
-  transition: opacity 0.18s ease, transform 0.12s ease;
+  transition:
+    opacity 0.18s ease,
+    transform 0.12s ease;
 }
 
 .ask-submit:hover:not(:disabled) {
@@ -597,7 +604,9 @@
   padding: 4px 10px;
   border-radius: 10px;
   cursor: pointer;
-  transition: background-color 0.18s ease, border-color 0.18s ease;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
 }
 
 .source-chip:hover {
@@ -840,4 +849,38 @@
   .metrics-close {
     transition: none !important;
   }
+}
+
+.steps-wrap {
+  margin-top: 10px;
+  font-size: 0.84rem;
+}
+.steps-wrap summary {
+  cursor: pointer;
+  color: var(--orchid);
+}
+.steps-list {
+  margin: 8px 0 0;
+  padding: 8px 28px 8px 12px;
+  border-right: 3px solid var(--orchid);
+  background: rgba(7, 4, 15, 0.45);
+  border-radius: 10px 0 0 10px;
+  line-height: 1.8;
+}
+.step-args {
+  display: block;
+  direction: ltr;
+  text-align: left;
+  color: var(--muted);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+.step-result {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.cited-from {
+  margin-top: 8px;
+  font-size: 0.84rem;
+  color: var(--orchid);
 }

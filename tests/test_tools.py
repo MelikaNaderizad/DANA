@@ -97,7 +97,9 @@ def test_years_mixed_formats_use_year_difference():
 def test_years_default_end_is_today(monkeypatch):
     monkeypatch.setattr(tools, "_today", lambda: date(2026, 11, 30))
     assert years_between("1320") == 706
-
+    
+def test_years_islamic_calendar():
+    assert years_between("727", calendar="islamic") == 700
 
 def test_years_end_before_start():
     with pytest.raises(ValueError):

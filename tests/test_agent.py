@@ -28,7 +28,7 @@ class FakeClient:
         self.requests = []
         self.chat = NS(completions=NS(create=self._create))
 
-    def _create(self, model, messages, tools):
+    def _create(self, model, messages, tools, temperature=None):
         self.requests.append(list(messages))  # عکس لحظه‌ی تماس
         return self.responses.pop(0)
 

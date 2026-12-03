@@ -16,8 +16,9 @@ from pydantic import BaseModel, Field
 from dana.config import ROOT
 from dana.embed import load_model
 from dana.llm import load_config, make_client
-from dana.rag import answer_question
+from dana.rag import answer_question, answer_with_tools
 from dana.search_pg import DSN, search
+
 
 log = logging.getLogger("dana.api")
 
@@ -82,4 +83,47 @@ def ask(req: AskRequest):
         "model": result.llm.model,
         "prompt_tokens": result.llm.prompt_tokens,
         "seconds": round(result.llm.seconds, 1),
+    }
+
+@app.post("/api/agent")
+def ask_agent(req: AskRequest):
+    question = req.question.strip()
+    if not question:
+        raise HTTPException(status_code=422, detail="سؤال خالی است.")
+
+    found = []  # ردیف‌های جست‌وجو؛ متن منبع‌ها را از اینجا برمی‌داریم
+
+    try:
+        with psycopg.connect(DSN) as conn:
+            register_vector(conn)
+
+            def search_fn(q, k):
+                rows = search(state["model"], conn, q, k)
+                found.extend(rows)
+                return rows
+
+            result = answer_with_tools(
+                question, search_fn, state["client"], state["config"].model, k=req.k
+            )
+    except psycopg.Error:
+        log.exception("خطای دیتابیس")
+        raise HTTPException(status_code=503, detail="اتصال به دیتابیس برقرار نشد.")
+    except OpenAIError:
+        log.exception("خطای LLM")
+        raise HTTPException(status_code=502, detail="اتصال به مدل زبانی برقرار نشد.")
+
+    return {
+        "answer": result.answer,
+        "steps": [
+            {"name": s.name, "arguments": s.arguments, "result": s.result[:300]}
+            for s in result.agent.steps
+        ],
+        "sources": [
+            {"n": s.number, "title": s.title, "text": found[i][2]}
+            for i, s in enumerate(result.sources)
+        ],
+        "hit_step_limit": result.agent.hit_step_limit,
+        "model": result.agent.model,
+        "prompt_tokens": result.agent.prompt_tokens,
+        "seconds": round(result.agent.seconds, 1),
     }
