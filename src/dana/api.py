@@ -88,6 +88,16 @@ def ask(req: AskRequest):
         "seconds": round(result.llm.seconds, 1),
     }
 
+
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str
+
+
+class AgentAskRequest(AskRequest):
+    history: list[ChatMessage] = Field(default_factory=list)
+
 @app.post("/api/agent")
 def ask_agent(req: AgentAskRequest):
     question = req.question.strip()
@@ -115,7 +125,7 @@ def ask_agent(req: AgentAskRequest):
                 state["client"],
                 state["config"].model
             )
-            
+
             result = answer_with_tools(
                 rewritten_question,
                 search_fn,
@@ -145,12 +155,3 @@ def ask_agent(req: AgentAskRequest):
         "prompt_tokens": result.agent.prompt_tokens,
         "seconds": round(result.agent.seconds, 1),
     }
-
-class ChatMessage(BaseModel):
-    role: Literal["user", "assistant"]
-    content: str
-
-
-class AgentAskRequest(AskRequest):
-    history: list[ChatMessage] = Field(default_factory=list)
-
