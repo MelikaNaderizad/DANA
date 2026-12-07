@@ -72,20 +72,17 @@ def calculator(expression: str) -> int | float:
     return result
 
 
-def _to_gregorian(calendar: str, year: int, month: int, day: int) -> tuple:
-    """تاریخ یک تقویم را به میلادی (y, m, d) برمی‌گرداند."""
+_MODULES = {"persian": persian, "islamic": islamic}
+
+def _to_gregorian(calendar, year, month, day):
     if calendar == "gregorian":
         return (year, month, day)
-    module = persian if calendar == "persian" else islamic
-    return module.to_gregorian(year, month, day)
+    return _MODULES[calendar].to_gregorian(year, month, day)
 
-
-def _from_gregorian(calendar: str, year: int, month: int, day: int) -> tuple:
-    """تاریخ میلادی را به تقویم دلخواه (y, m, d) برمی‌گرداند."""
+def _from_gregorian(calendar, year, month, day):
     if calendar == "gregorian":
         return (year, month, day)
-    module = persian if calendar == "persian" else islamic
-    return module.from_gregorian(year, month, day)
+    return _MODULES[calendar].from_gregorian(year, month, day)
 
 
 def date_convert(
@@ -130,29 +127,30 @@ def _parse_date(text: str) -> tuple:
         return int(parts[0]), int(parts[1]), int(parts[2])
     raise ValueError("تاریخ باید به شکل YYYY یا YYYY-MM-DD (میلادی) باشد")
 
-def _to_gregorian_parts(parts: tuple, calendar: str) -> tuple:
-    """(سال, ماه, روز) در تقویم داده‌شده ← همان سه‌تایی در میلادی."""
-    y, m, d = parts
-    if calendar == "gregorian":
-        return y, m, d
-    result = date_convert(y, calendar, "gregorian", m, d)
-    if m is None or d is None:
-        return result["year"], None, None
-    return result["year"], result["month"], result["day"]
-
 def years_between(start: str, end: str | None = None, calendar: str = "gregorian") -> int:
-    """فاصله‌ی دو تاریخ میلادی به سال. اگر end نباشد، امروز.
+    """فاصله‌ی دو تاریخ به سال. اگر end نباشد، امروز.
 
+    start و end هر دو در تقویم calendar هستند.
     اگر هر دو تاریخ کامل باشند، سال‌های کامل‌شده شمرده می‌شود (مثل سن)؛
     وگرنه فقط تفاضل سال‌ها.
     """
+    def to_gregorian(text: str) -> tuple:
+        """تاریخ متن (در تقویم calendar) ← (سال, ماه, روز) میلادی؛ ماه/روز ناقص None می‌ماند."""
+        y, m, d = _parse_date(text)
+        if calendar == "gregorian":
+            return y, m, d
+        result = date_convert(y, calendar, "gregorian", m, d)
+        if m is None or d is None:
+            return result["year"], None, None
+        return result["year"], result["month"], result["day"]
+
     end = end or None
-    y1, m1, d1 = _to_gregorian_parts(_parse_date(start), calendar)  
+    y1, m1, d1 = to_gregorian(start)
     if end is None:
         today = _today()
         y2, m2, d2 = today.year, today.month, today.day
     else:
-        y2, m2, d2 = _to_gregorian_parts(_parse_date(end), calendar)
+        y2, m2, d2 = to_gregorian(end)
     if (y2, m2 or 1, d2 or 1) < (y1, m1 or 1, d1 or 1):
         raise ValueError("تاریخ پایان قبل از تاریخ شروع است")
     years = y2 - y1

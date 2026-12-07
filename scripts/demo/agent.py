@@ -10,7 +10,11 @@ import psycopg
 from dotenv import load_dotenv
 from pgvector.psycopg import register_vector
 
-from dana.agent import AGENT_KNOWLEDGE_INSTRUCTION, run_agent
+from dana.agent import AGENT_INSTRUCTION, run_agent
+
+DEMO_INSTRUCTION = AGENT_INSTRUCTION + (
+    " برای هر سؤال دانشی اول با ابزار search جست‌وجو کن و فقط از متن‌های برگشتی جواب بده."
+)
 from dana.config import ROOT
 from dana.db_tools import fetch_article, make_knowledge_handlers
 from dana.embed import load_model
@@ -43,7 +47,7 @@ if __name__ == "__main__":
         }
         result = run_agent(
             a.query, client, config.model, PURE_TOOL_SPECS + KNOWLEDGE_TOOL_SPECS,
-            handlers, instruction=AGENT_KNOWLEDGE_INSTRUCTION,
+            handlers, instruction=DEMO_INSTRUCTION,
         )
 
     print("\nجواب:", result.answer)
