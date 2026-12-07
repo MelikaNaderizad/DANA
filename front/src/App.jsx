@@ -47,6 +47,7 @@ export default function App() {
         id: `a-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         role: "assistant",
         text: data.answer,
+        sources: data.sources,
         steps: data.steps,
         model: data.model,
         prompt_tokens: data.prompt_tokens,

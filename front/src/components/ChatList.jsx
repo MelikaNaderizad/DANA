@@ -1,9 +1,23 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 
-function renderAnswerWithCitations(text) {
-  return String(text)
-    .replace(/\s*\[\d+\]/g, "")
-    .trim();
+function renderAnswerWithCitations(text, onCite) {
+  const parts = String(text).split(/(\[\d+\])/g);
+  return parts.map((part, index) => {
+    if (/^\[\d+\]$/.test(part)) {
+      const n = Number(part.slice(1, -1));
+      return (
+        <button
+          key={index}
+          type="button"
+          className="cite-badge"
+          onClick={() => onCite(n)}
+        >
+          {part}
+        </button>
+      );
+    }
+    return <Fragment key={index}>{part}</Fragment>;
+  });
 }
 
 const TOOL_LABELS = {
@@ -83,7 +97,9 @@ export default function ChatList({ messages, loading }) {
               }
             >
               <div className="answer-text">
-                {renderAnswerWithCitations(msg.text)}
+                {renderAnswerWithCitations(msg.text, (n) =>
+                  toggleSource(msg.id, n),
+                )}
               </div>
 
               {cited.length > 0 && (

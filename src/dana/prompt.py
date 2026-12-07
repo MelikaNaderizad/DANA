@@ -9,12 +9,14 @@ INSTRUCTION = (
 )
 
 
-def build_prompt(question: str, sources: list[tuple[str, str]]) -> str:
+def build_prompt(question: str, sources: list[tuple[str, str]], extra_rule: str = "") -> str:
     """prompt می‌سازد.
 
     sources: لیستی از (عنوان, متن)؛ به ترتیب رتبه، از ۱ شماره‌گذاری می‌شود.
+    extra_rule: جمله‌ی اضافه برای دستور؛ پیش‌فرض خالی تا RAG ساده تغییر نکند.
     """
-    lines = [INSTRUCTION, ""]
+    instruction = f"{INSTRUCTION} {extra_rule}".strip()
+    lines = [instruction, ""]
     for number, (title, text) in enumerate(sources, start=1):
         lines.append(f"[{number}] {title}: {text}")
     lines.append("")

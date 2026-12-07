@@ -54,6 +54,13 @@ class RagAgentAnswer:
     agent: AgentResult
 
 
+TOOL_RULE = (
+    "اگر برای جواب از ابزار (ماشین‌حساب یا تاریخ) استفاده کردی، خروجی ابزار هم مثل متن منبع معتبر است: "
+    "حتی اگر متن‌ها به سؤال ربطی ندارند، جواب را از خروجی ابزار بنویس و «نمی‌دانم» نگو، "
+    "و برای عددی که ابزار حساب کرده شماره‌ی منبع نگذار. "
+    "فقط وقتی «نمی‌دانم» بگو که نه متن‌ها و نه ابزارها جواب را ندارند."
+)
+
 def answer_with_tools(question: str, search_fn, client, llm_model: str, k: int = 10) -> RagAgentAnswer:
     """اول همیشه جست‌وجو، بعد مدل با ابزارهای تاریخ و حساب جواب می‌دهد."""
     results = search_fn(question, k)
@@ -76,7 +83,7 @@ def answer_with_tools(question: str, search_fn, client, llm_model: str, k: int =
         Source(number=i, parent_id=row[0], title=row[1])
         for i, row in enumerate(results, start=1)
     ]
-    prompt = build_prompt(question, prompt_sources)
+    prompt = build_prompt(question, prompt_sources, extra_rule=TOOL_RULE)
     agent = run_agent(
         prompt, client, llm_model, PURE_TOOL_SPECS, PURE_HANDLERS,
         instruction=AGENT_INSTRUCTION,

@@ -147,16 +147,21 @@ def ask_agent(req: AgentAskRequest):
         log.exception("خطای LLM")
         raise HTTPException(status_code=502, detail="اتصال به مدل زبانی برقرار نشد.")
 
+    compact = result.answer.replace("\u200c", "").replace(" ", "")
+    is_idk = "نمیدانم" in compact and len(compact) < 40
+
+    sources = [] if is_idk else [
+        {"n": s.number, "title": s.title, "text": found[i][2]}
+        for i, s in enumerate(result.sources)
+    ]
+
     return {
         "answer": result.answer,
         "steps": [
             {"name": s.name, "arguments": s.arguments, "result": s.result[:300]}
             for s in result.agent.steps
         ],
-        "sources": [
-            {"n": s.number, "title": s.title, "text": found[i][2]}
-            for i, s in enumerate(result.sources)
-        ],
+        "sources": sources,
         "hit_step_limit": result.agent.hit_step_limit,
         "model": result.agent.model,
         "prompt_tokens": result.agent.prompt_tokens,

@@ -581,6 +581,9 @@
   border: 1px solid rgba(192, 132, 252, 0.38);
   color: var(--pink);
   vertical-align: baseline;
+  appearance: none;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 /* Sources */
