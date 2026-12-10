@@ -49,6 +49,10 @@ def make_knowledge_handlers(search_fn, article_fn, sources: list) -> dict:
         if article is None:
             raise ValueError(f"parent_id={parent_id} وجود ندارد")
         title, text = article
+        for source in sources:  # چند parent ممکن است مال یک مقاله باشند
+            if source["text"] == text:
+                return f"این مقاله قبلاً آمده است: منبع [{source['n']}]."
+        number = len(sources) + 1
         number = len(sources) + 1
         sources.append({"n": number, "parent_id": parent_id, "title": title, "text": text})
         return f"[{number}] {title} (مقاله‌ی کامل): {text}"

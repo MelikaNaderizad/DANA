@@ -1,13 +1,14 @@
-import {useEffect} from 'react';
+import { useEffect } from "react";
 import {
+  FAITHFULNESS_METRICS,
   GENERATION_METRICS,
   IDK_METRICS,
   LIMITATIONS_INFO,
   RETRIEVAL_METRICS,
   SYSTEM_INFO,
-} from '../metrics.js';
+} from "../metrics.js";
 
-function MetricGroup({group}) {
+function MetricGroup({ group }) {
   return (
     <section className="metrics-section">
       <h3 className="metrics-section-title">{group.title}</h3>
@@ -29,18 +30,18 @@ function MetricGroup({group}) {
   );
 }
 
-export default function MetricsPanel({open, onClose}) {
+export default function MetricsPanel({ open, onClose }) {
   useEffect(() => {
     if (!open) return;
 
     function handleKeyDown(e) {
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         onClose();
       }
     }
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [open, onClose]);
 
   if (!open) return null;
@@ -56,11 +57,7 @@ export default function MetricsPanel({open, onClose}) {
       >
         <div className="metrics-header">
           <h2 className="metrics-title">دقت و جزئیات</h2>
-          <button
-            type="button"
-            className="metrics-close"
-            onClick={onClose}
-          >
+          <button type="button" className="metrics-close" onClick={onClose}>
             بستن
           </button>
         </div>
@@ -68,6 +65,7 @@ export default function MetricsPanel({open, onClose}) {
         <div className="metrics-body">
           <MetricGroup group={RETRIEVAL_METRICS} />
           <MetricGroup group={GENERATION_METRICS} />
+          <MetricGroup group={FAITHFULNESS_METRICS} />
           <MetricGroup group={IDK_METRICS} />
 
           <section className="metrics-section">

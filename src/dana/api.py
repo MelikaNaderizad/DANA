@@ -14,6 +14,7 @@ from pgvector.psycopg import register_vector
 from pydantic import BaseModel, Field
 
 from dana.config import ROOT
+from dana.db_tools import fetch_article
 from dana.embed import load_model
 from dana.llm import load_config, make_client
 from dana.rag import answer_question, answer_with_tools
@@ -125,16 +126,14 @@ def ask_agent(req: AgentAskRequest):
                 state["client"],
                 state["config"].model
             )
-            print("ORIGINAL QUESTION:", question, flush=True)
-            print("HISTORY:", history, flush=True)
-            print("REWRITTEN QUESTION:", rewritten_question, flush=True)
 
             result = answer_with_tools(
                 rewritten_question,
                 search_fn,
                 state["client"],
                 state["config"].model,
-                k=req.k
+                k=req.k,
+                article_fn=lambda parent_id: fetch_article(conn, parent_id),
             )
 
     except psycopg.Error:
@@ -148,8 +147,8 @@ def ask_agent(req: AgentAskRequest):
     is_idk = "نمیدانم" in compact and len(compact) < 40
 
     sources = [] if is_idk else [
-        {"n": s.number, "title": s.title, "text": found[i][2]}
-        for i, s in enumerate(result.sources)
+        {"n": s.number, "title": s.title, "text": s.text}
+        for s in result.sources
     ]
 
     return {

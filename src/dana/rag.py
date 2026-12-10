@@ -9,7 +9,8 @@ from dana.llm import LLMResult, generate
 from dana.prompt import build_prompt
 
 from dana.agent import AGENT_INSTRUCTION, AgentResult, run_agent
-from dana.tool_specs import PURE_HANDLERS, PURE_TOOL_SPECS
+from dana.db_tools import make_knowledge_handlers
+from dana.tool_specs import KNOWLEDGE_TOOL_SPECS, PURE_HANDLERS, PURE_TOOL_SPECS
 
 
 @dataclass(frozen=True)
@@ -19,6 +20,7 @@ class Source:
     number: int
     parent_id: int
     title: str
+    text: str = ""
 
 
 @dataclass(frozen=True) #بعد از نوشتن یک شی دیگه نمیتونیم فیلدهاشو تغییر بدیم(frozen)
@@ -61,31 +63,41 @@ TOOL_RULE = (
     "فقط وقتی «نمی‌دانم» بگو که نه متن‌ها و نه ابزارها جواب را ندارند."
 )
 
-def answer_with_tools(question: str, search_fn, client, llm_model: str, k: int = 10) -> RagAgentAnswer:
+ARTICLE_RULE = (
+    "اگر متن‌ها درباره‌ی موضوع سؤال هستند ولی کافی نیستند، یا کاربر خلاصه یا متن کامل مقاله را خواست، "
+    "پیش از گفتن «نمی‌دانم» ابزار article_get را با parent_id همان منبع صدا بزن. "
+    "خروجی آن هم منبع است و شماره‌ی خودش را دارد."
+)
+
+
+def answer_with_tools(question: str, search_fn, client, llm_model: str, k: int = 10,
+                      article_fn=None) -> RagAgentAnswer:
     """اول همیشه جست‌وجو، بعد مدل با ابزارهای تاریخ و حساب جواب می‌دهد."""
     results = search_fn(question, k)
 
-    print("\n========== RAG SEARCH RESULTS ==========")
-    
-    for i, row in enumerate(results, start=1):
-        pid, title, text, best, n_hits, best_sentence = row
-    
-        print(f"\nSOURCE [{i}]")
-        print("PARENT ID:", pid)
-        print("TITLE:", title)
-        print("TEXT:", text)
-        print("BEST SENTENCE:", best_sentence)
-    
-    print("========================================\n")
-    
-    prompt_sources = [(title, text) for _pid, title, text, _best, _n, _sent in results]
-    sources = [
-        Source(number=i, parent_id=row[0], title=row[1])
+    tools, handlers, rule = PURE_TOOL_SPECS, PURE_HANDLERS, TOOL_RULE
+    entries = [
+        {"n": i, "parent_id": row[0], "title": row[1], "text": row[2]}
         for i, row in enumerate(results, start=1)
     ]
-    prompt = build_prompt(question, prompt_sources, extra_rule=TOOL_RULE)
+    prompt_sources = [(e["title"], e["text"]) for e in entries]
+
+    if article_fn is not None:
+        # مدل برای صدا زدن article_get باید parent_id هر منبع را ببیند
+        prompt_sources = [
+            (f'{e["title"]} (parent_id={e["parent_id"]})', e["text"]) for e in entries
+        ]
+        knowledge = make_knowledge_handlers(search_fn, article_fn, entries)
+        handlers = {**PURE_HANDLERS, "article_get": knowledge["article_get"]}
+        tools = PURE_TOOL_SPECS + [
+            spec for spec in KNOWLEDGE_TOOL_SPECS if spec["function"]["name"] == "article_get"
+        ]
+        rule = f"{TOOL_RULE} {ARTICLE_RULE}"
+
+    prompt = build_prompt(question, prompt_sources, extra_rule=rule)
     agent = run_agent(
-        prompt, client, llm_model, PURE_TOOL_SPECS, PURE_HANDLERS,
-        instruction=AGENT_INSTRUCTION,
+        prompt, client, llm_model, tools, handlers, instruction=AGENT_INSTRUCTION,
     )
+    # بعد از اجرای agent، مقاله‌هایی که article_get آورده هم در entries هستند
+    sources = [Source(e["n"], e["parent_id"], e["title"], e["text"]) for e in entries]
     return RagAgentAnswer(answer=agent.answer, sources=sources, agent=agent)

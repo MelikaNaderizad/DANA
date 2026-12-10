@@ -16,16 +16,12 @@ from dotenv import load_dotenv
 from pgvector.psycopg import register_vector
 
 from dana.config import ROOT
+from dana.db_tools import fetch_article
 from dana.embed import load_model
+from dana.judge import is_idk
 from dana.llm import load_config, make_client
-from dana.rag import answer_question
+from dana.rag import answer_with_tools
 from dana.search_pg import DSN, search
-
-
-def is_idk(answer: str) -> bool:
-    """آیا جواب «نمی‌دانم» است؟ (با نیم‌فاصله و بدون آن، با فاصله و بدون آن)"""
-    compact = answer.replace("\u200c", "").replace(" ", "")
-    return "نمیدانم" in compact
 
 
 def main():
@@ -57,7 +53,10 @@ def main():
             return search(model, conn, question, k)
 
         for q in questions:
-            res = answer_question(q["question"], search_fn, client, config.model, k=a.k)
+            res = answer_with_tools(  # همان مسیری که رابط استفاده می‌کند
+                q["question"], search_fn, client, config.model, k=a.k,
+                article_fn=lambda pid: fetch_article(conn, pid),
+            )
             row = {
                 "id": q["id"],
                 "group": q["group"],
@@ -65,6 +64,7 @@ def main():
                 "answer": res.answer,
                 "idk": is_idk(res.answer),
                 "titles": [s.title for s in res.sources],
+                "tools": [step.name for step in res.agent.steps],
             }
             rows.append(row)
             mark = "نمی‌دانم" if row["idk"] else "جواب داد"
