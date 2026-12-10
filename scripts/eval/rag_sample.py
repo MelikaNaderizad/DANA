@@ -17,6 +17,7 @@ from dana.embed import load_model
 from dana.llm import load_config, make_client
 from dana.preprocess import normalize_text
 from dana.rag import answer_question
+from dana.rag import answer_with_tools
 from dana.search_pg import DSN, search
 
 
@@ -29,13 +30,15 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("-k", type=int, default=3)
     ap.add_argument("--output", required=True)
+    ap.add_argument("--agent", action="store_true")
+    ap.add_argument("--input", default="data/raw/test.json")
     a = ap.parse_args()
 
     out_path = ROOT / a.output
     if out_path.exists():
         raise SystemExit(f"فایل وجود دارد و بازنویسی نمی‌شود: {out_path}")
 
-    with open(ROOT / "data/raw/test.json", encoding="utf-8") as f:
+    with open(ROOT / a.input, encoding="utf-8") as f:
         data = json.load(f)
     questions = [
         q for art in data["data"] for p in art["paragraphs"] for q in p["qas"]
@@ -60,8 +63,10 @@ def main():
             return res
 
         for q in picked:
-            golds = [normalize_text(x["text"]) for x in q["answers"]]
-            res = answer_question(q["question"], search_fn, client, config.model, k=a.k)
+            golds = [normalize_text(x["text"]) for x in q["answers"] if x["text"].strip()]
+            ask_fn = answer_with_tools if a.agent else answer_question
+            res = ask_fn(q["question"], search_fn, client, config.model, k=a.k)
+            info = res.agent if a.agent else res.llm
             ctx = " ".join(normalize_text(texts[s.parent_id]) for s in res.sources)
             ans = normalize_text(res.answer)
             rows.append(
@@ -73,9 +78,9 @@ def main():
                     "parent_ids": [s.parent_id for s in res.sources],
                     "in_context": any(g in ctx for g in golds),
                     "in_answer": any(g in ans for g in golds),
-                    "prompt_tokens": res.llm.prompt_tokens,
-                    "completion_tokens": res.llm.completion_tokens,
-                    "seconds": res.llm.seconds,
+                    "prompt_tokens": info.prompt_tokens,
+                    "completion_tokens": info.completion_tokens,
+                    "seconds": info.seconds,
                 }
             )
 

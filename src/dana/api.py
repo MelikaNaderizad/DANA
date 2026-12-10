@@ -136,9 +136,6 @@ def ask_agent(req: AgentAskRequest):
                 state["config"].model,
                 k=req.k
             )
-            print("AGENT RESULT:", result, flush=True)
-            print("AGENT RESULT TYPE:", type(result), flush=True)
-            print("AGENT ATTRIBUTES:", vars(result), flush=True)
 
     except psycopg.Error:
         log.exception("خطای دیتابیس")

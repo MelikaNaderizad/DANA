@@ -16,6 +16,9 @@ dependencies = [
     "pgvector>=0.5",
     "openai>=3.45",
     "python-dotenv>=1.2",
+    "fastapi>=0.165",
+    "uvicorn>=0.54",
+    "convertdate>=2.5",
 ]
 
 [project.optional-dependencies]

@@ -108,27 +108,6 @@ export default function ChatList({ messages, loading }) {
 
               {sources.length > 0 && (
                 <div className="sources-wrap">
-                  <div className="sources-chips">
-                    {sources.map((src) => {
-                      const isOpen = activeSourceN === src.n;
-                      return (
-                        <button
-                          key={src.n}
-                          type="button"
-                          className={
-                            isOpen
-                              ? "source-chip source-chip--active"
-                              : "source-chip"
-                          }
-                          aria-expanded={isOpen}
-                          onClick={() => toggleSource(msg.id, src.n)}
-                        >
-                          [{src.n}] {src.title}
-                        </button>
-                      );
-                    })}
-                  </div>
-
                   {activeSource && (
                     <div className="source-excerpt">{activeSource.text}</div>
                   )}

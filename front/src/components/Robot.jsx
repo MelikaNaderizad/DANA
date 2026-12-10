@@ -61,74 +61,23 @@ export default function Robot({compact = false}) {
       >
         <svg
           className={compact ? 'robot-svg robot-svg--sm' : 'robot-svg robot-svg--lg'}
-          viewBox="0 0 120 140"
+          viewBox="0 0 200 220"
           width={compact ? 70 : 132}
           height={compact ? 80 : 150}
           overflow="visible"
           aria-hidden="true"
         >
-          <defs>
-            <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#c084fc" />
-              <stop offset="100%" stopColor="#6d28d9" />
-            </linearGradient>
-          </defs>
-
-          <line
-            x1="60"
-            y1="14"
-            x2="60"
-            y2="30"
-            stroke="#c084fc"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-          <circle
-            className="robot-antenna-dot"
-            cx="60"
-            cy="10"
-            r="6"
-            fill="#f0abfc"
-          />
-
-          <rect x="20" y="30" width="80" height="62" rx="24" fill="url(#g)" />
-          <rect x="30" y="42" width="60" height="38" rx="16" fill="#0b0618" />
-
-          <ellipse
-            className="robot-eye"
-            cx="46"
-            cy="61"
-            rx="6"
-            ry="8"
-            fill="#f0abfc"
-          />
-          <ellipse
-            className="robot-eye"
-            cx="74"
-            cy="61"
-            rx="6"
-            ry="8"
-            fill="#f0abfc"
-          />
-
-          <path
-            d="M54 72q6 5 12 0"
-            fill="none"
-            stroke="#c084fc"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-
-          <rect x="28" y="100" width="14" height="26" rx="7" fill="#9333ea" />
-          <circle cx="35" cy="128" r="5.5" fill="#f0abfc" />
-
-          <g key={waveKey} className={waving ? 'arm arm--waving' : 'arm'}>
-            <rect x="78" y="100" width="14" height="26" rx="7" fill="#9333ea" />
-            <circle cx="85" cy="128" r="5.5" fill="#f0abfc" />
-          </g>
-
-          <rect x="38" y="98" width="44" height="30" rx="14" fill="url(#g)" />
-          <circle cx="60" cy="113" r="5" fill="#f0abfc" opacity="0.8" />
+          <rect className="robot-antenna" x="88" y="4" width="24" height="30" rx="3" fill="#000" />
+          <rect x="26" y="30" width="148" height="106" rx="24" fill="#000" />
+          <rect x="42" y="45" width="116" height="76" rx="12" fill="#fde7f4" />
+          <rect x="55" y="45" width="103" height="64" rx="10" fill="#ffffff" />
+          <rect className="robot-eye" x="80" y="62" width="14" height="32" rx="7" fill="#000" />
+          <rect className="robot-eye" x="116" y="62" width="14" height="32" rx="7" fill="#000" />
+          <rect x="76" y="142" width="64" height="34" rx="4" fill="#000" />
+          <rect x="76" y="176" width="22" height="38" rx="3" fill="#000" />
+          <rect x="112" y="176" width="28" height="22" rx="3" fill="#000" />
+          <rect x="18" y="152" width="30" height="46" rx="4" fill="#000" />
+          <rect key={waveKey} className={waving ? 'arm arm--waving' : 'arm'} x="146" y="158" width="38" height="26" rx="4" fill="#000" />
         </svg>
       </div>
     </div>
